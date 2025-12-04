@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Ticket Booking System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #1f2937 0, #020617 55%);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 24px;
+            color: #e5e7eb;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1100px;
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 24px;
+            padding: 24px 24px 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .title-block {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .app-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.08);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+
+        .config-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.8rem;
+        }
+
+        label {
+            color: #9ca3af;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: rgba(15, 23, 42, 0.9);
+            color: #e5e7eb;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn {
+            border: none;
+            padding: 9px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease,
+                background 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #38bdf8, #0ea5e9);
+            color: #0b1120;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 35px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(15, 23, 42, 1);
+            color: #e5e7eb;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(30, 64, 175, 0.7);
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr);
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 900px) {
+            .layout-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .card {
+            background: radial-gradient(circle at top left, #111827 0, #020617 65%);
+            border-radius: 18px;
+            padding: 16px 18px 18px;
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .card-subtitle {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .stat-pill {
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(75, 85, 99, 0.9);
+        }
+
+        .stat-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .dot-free {
+            background: #4ade80;
+        }
+
+        .dot-booked {
+            background: #f97316;
+        }
+
+        .dot-waiting {
+            background: #38bdf8;
+        }
+
+        .seats-grid {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+            gap: 10px;
+        }
+
+        .seat-card {
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.78rem;
+            min-height: 60px;
+            justify-content: space-between;
+        }
+
+        .seat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .seat-status {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 999px;
+        }
+
+        .seat-status.empty {
+            background: rgba(22, 163, 74, 0.15);
+            color: #6ee7b7;
+            border: 1px solid rgba(34, 197, 94, 0.5);
+        }
+
+        .seat-status.booked {
+            background: rgba(248, 113, 113, 0.15);
+            color: #fed7aa;
+            border: 1px solid rgba(248, 113, 113, 0.6);
+        }
+
+        .seat-name {
+            font-size: 0.75rem;
+            color: #e5e7eb;
+        }
+
+        .small-text {
+            font-size: 0.7rem;
+            color: #9ca3af;
+        }
+
+        .seat-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .btn-xs {
+            padding: 3px 6px;
+            font-size: 0.65rem;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: rgba(248, 113, 113, 0.1);
+            color: #fecaca;
+            border: 1px solid rgba(248, 113, 113, 0.6);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(248, 113, 113, 0.25);
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .waiting-list {
+            margin-top: 10px;
+            max-height: 210px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .waiting-item {
+            padding: 6px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(55, 65, 81, 0.8);
+            background: rgba(15, 23, 42, 0.95);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            margin-bottom: 6px;
+        }
+
+        .pos-badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+        }
+
+        .status-bar {
+            margin-top: 16px;
+            font-size: 0.8rem;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(55, 65, 81, 0.9);
+            color: #e5e7eb;
+        }
+
+        .status-bar span {
+            font-weight: 600;
+        }
+
+        .status-bar.error {
+            border-color: rgba(248, 113, 113, 0.7);
+            color: #fecaca;
+        }
+
+        .status-bar.success {
+            border-color: rgba(52, 211, 153, 0.7);
+            color: #bbf7d0;
+        }
+
+        .status-bar.info {
+            border-color: rgba(56, 189, 248, 0.7);
+            color: #bae6fd;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="app-header">
+        <div class="title-block">
+            <div class="app-title">
+                Ticket Booking System
+                <span class="badge">Array + Queue (DS Project)</span>
+            </div>
+            <div class="subtitle">
+                Book seats, manage cancellations & waiting list — all in the browser.
+            </div>
+        </div>
+
+        <div class="config-panel">
+            <div class="input-group">
+                <label for="totalSeatsInput">Total Seats</label>
+                <input
+                    type="number"
+                    id="totalSeatsInput"
+                    min="1"
+                    placeholder="e.g. 10"
+                />
+            </div>
+            <button class="btn btn-primary" id="initBtn">
+                Initialize / Reset
+            </button>
+        </div>
+    </div>
+
+    <div class="layout-grid">
+        <!-- Left: Seats -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Seats</div>
+                    <div class="card-subtitle">
+                        Click “Cancel” on a booked seat to free it and assign from waiting list.
+                    </div>
+                </div>
+                <div class="stats-bar">
+                    <div class="stat-pill">
+                        <span class="stat-dot dot-free"></span> Free:
+                        <span id="freeCount">0</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-dot dot-booked"></span> Booked:
+                        <span id="bookedCount">0</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-dot dot-waiting"></span> Waiting:
+                        <span id="waitingCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seatsGrid" class="seats-grid">
+                <!-- Seats rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Right: Forms + Waiting List -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Actions</div>
+                    <div class="card-subtitle">
+                        Book new passengers or cancel by seat number.
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="form-row">
+                    <div class="input-group" style="flex: 1 1 160px;">
+                        <label for="passengerNameInput">Passenger Name</label>
+                        <input
+                            type="text"
+                            id="passengerNameInput"
+                            placeholder="Enter full name"
+                        />
+                    </div>
+                    <button class="btn btn-primary" id="bookBtn">
+                        Book Ticket
+                    </button>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group" style="flex: 1 1 120px;">
+                        <label for="cancelSeatInput">Seat Number</label>
+                        <input
+                            type="number"
+                            id="cancelSeatInput"
+                            min="1"
+                            placeholder="e.g. 3"
+                        />
+                    </div>
+                    <button class="btn btn-secondary" id="cancelBtn">
+                        Cancel Ticket
+                    </button>
+                </div>
+            </div>
+
+            <div style="margin-top: 14px;">
+                <div class="card-subtitle" style="margin-bottom: 6px;">
+                    Waiting List (Queue: first booked gets next free seat)
+                </div>
+                <div id="waitingList" class="waiting-list">
+                    <!-- Waiting list rendered by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="statusBar" class="status-bar info">
+        <span>Tip:</span> Set total seats at the top, then start booking passengers.
+    </div>
+</div>
+
+<script>
+    // ==== State (equivalent to your C++ class members) ====
+    let totalSeats = 0;
+    let seats = []; // array of strings: "EMPTY" or passengerName
+    let waitingList = []; // queue: [{ name, id }]
+    let nextId = 1;
+
+    // ==== DOM Elements ====
+    const totalSeatsInput = document.getElementById("totalSeatsInput");
+    const initBtn = document.getElementById("initBtn");
+    const bookBtn = document.getElementById("bookBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const passengerNameInput = document.getElementById("passengerNameInput");
+    const cancelSeatInput = document.getElementById("cancelSeatInput");
+    const seatsGrid = document.getElementById("seatsGrid");
+    const waitingListDiv = document.getElementById("waitingList");
+    const statusBar = document.getElementById("statusBar");
+    const freeCountSpan = document.getElementById("freeCount");
+    const bookedCountSpan = document.getElementById("bookedCount");
+    const waitingCountSpan = document.getElementById("waitingCount");
+
+    // ==== Helpers ====
+
+    function setStatus(message, type = "info") {
+        statusBar.textContent = message;
+        statusBar.classList.remove("error", "success", "info");
+        statusBar.classList.add(type);
+    }
+
+    function getFreeSeatIndex() {
+        for (let i = 0; i < seats.length; i++) {
+            if (seats[i] === "EMPTY") return i;
+        }
+        return -1;
+    }
+
+    function updateStats() {
+        const free = seats.filter((s) => s === "EMPTY").length;
+        const booked = seats.length - free;
+        const waiting = waitingList.length;
+
+        freeCountSpan.textContent = free;
+        bookedCountSpan.textContent = booked;
+        waitingCountSpan.textContent = waiting;
+    }
+
+    function renderSeats() {
+        seatsGrid.innerHTML = "";
+        if (totalSeats === 0) {
+            seatsGrid.innerHTML =
+                '<div class="small-text">Initialize total seats to see layout.</div>';
+            return;
+        }
+
+        seats.forEach((seat, index) => {
+            const div = document.createElement("div");
+            div.className = "seat-card";
+
+            const header = document.createElement("div");
+            header.className = "seat-header";
+
+            const seatLabel = document.createElement("div");
+            seatLabel.textContent = "Seat " + (index + 1);
+
+            const statusSpan = document.createElement("span");
+            statusSpan.className = "seat-status " +
+                (seat === "EMPTY" ? "empty" : "booked");
+            statusSpan.textContent =
+                seat === "EMPTY" ? "Available" : "Booked";
+
+            header.appendChild(seatLabel);
+            header.appendChild(statusSpan);
+            div.appendChild(header);
+
+            const nameDiv = document.createElement("div");
+            nameDiv.className = "seat-name";
+            nameDiv.textContent =
+                seat === "EMPTY" ? "—" : "Passenger: " + seat;
+            div.appendChild(nameDiv);
+
+            if (seat !== "EMPTY") {
+                const footer = document.createElement("div");
+                footer.className = "seat-footer";
+
+                const cancelBtn = document.createElement("button");
+                cancelBtn.className = "btn-xs btn-cancel";
+                cancelBtn.textContent = "Cancel";
+                cancelBtn.addEventListener("click", () => {
+                    cancelTicket(index + 1); // seat number
+                });
+
+                footer.appendChild(cancelBtn);
+                div.appendChild(footer);
+            } else {
+                const info = document.createElement("div");
+                info.className = "small-text";
+                info.textContent = "Click ‘Book Ticket’ to assign.";
+                div.appendChild(info);
+            }
+
+            seatsGrid.appendChild(div);
+        });
+    }
+
+    function renderWaitingList() {
+        waitingListDiv.innerHTML = "";
+        if (waitingList.length === 0) {
+            waitingListDiv.innerHTML =
+                '<div class="small-text">No passengers in waiting list.</div>';
+            return;
+        }
+
+        waitingList.forEach((p, index) => {
+            const item = document.createElement("div");
+            item.className = "waiting-item";
+
+            const left = document.createElement("div");
+            left.textContent = p.name + " (ID: " + p.id + ")";
+
+            const pos = document.createElement("span");
+            pos.className = "pos-badge";
+            pos.textContent = "Position " + (index + 1);
+
+            item.appendChild(left);
+            item.appendChild(pos);
+            waitingListDiv.appendChild(item);
+        });
+    }
+
+    function refreshUI() {
+        renderSeats();
+        renderWaitingList();
+        updateStats();
+    }
+
+    // ==== Core logic (same as C++ methods) ====
+
+    function initializeSystem() {
+        const n = parseInt(totalSeatsInput.value, 10);
+        if (isNaN(n) || n <= 0) {
+            setStatus("Please enter a valid positive number of seats.", "error");
+            return;
+        }
+
+        totalSeats = n;
+        seats = new Array(n).fill("EMPTY");
+        waitingList = [];
+        nextId = 1;
+
+        refreshUI();
+        setStatus(
+            `System initialized with ${n} seats. You can start booking passengers.`,
+            "success"
+        );
+    }
+
+    function bookTicket() {
+        if (totalSeats === 0) {
+            setStatus("Please initialize total seats before booking.", "error");
+            return;
+        }
+
+        const name = passengerNameInput.value.trim();
+        if (!name) {
+            setStatus("Passenger name cannot be empty.", "error");
+            return;
+        }
+
+        const freeIdx = getFreeSeatIndex();
+        if (freeIdx !== -1) {
+            seats[freeIdx] = name;
+            refreshUI();
+            setStatus(
+                `Ticket booked! ${name} assigned to Seat ${freeIdx + 1}.`,
+                "success"
+            );
+        } else {
+            const passenger = { name, id: nextId++ };
+            waitingList.push(passenger);
+            refreshUI();
+            setStatus(
+                `All seats full. ${name} added to waiting list at position ${waitingList.length}.`,
+                "info"
+            );
+        }
+
+        passengerNameInput.value = "";
+        passengerNameInput.focus();
+    }
+
+    function cancelTicket(seatNoFromUI) {
+        if (totalSeats === 0) {
+            setStatus("No seats initialized yet.", "error");
+            return;
+        }
+
+        let seatNo;
+        if (typeof seatNoFromUI === "number") {
+            seatNo = seatNoFromUI;
+        } else {
+            seatNo = parseInt(cancelSeatInput.value, 10);
+        }
+
+        if (isNaN(seatNo)) {
+            setStatus("Please enter a valid seat number to cancel.", "error");
+            return;
+        }
+
+        if (seatNo < 1 || seatNo > totalSeats) {
+            setStatus("Invalid seat number.", "error");
+            return;
+        }
+
+        const idx = seatNo - 1;
+        if (seats[idx] === "EMPTY") {
+            setStatus(`Seat ${seatNo} is already empty.`, "info");
+            return;
+        }
+
+        const oldName = seats[idx];
+        seats[idx] = "EMPTY";
+
+        if (waitingList.length > 0) {
+            const nextPassenger = waitingList.shift(); // dequeue
+            seats[idx] = nextPassenger.name;
+            refreshUI();
+            setStatus(
+                `Cancelled ticket of ${oldName} from Seat ${seatNo}. ` +
+                `Seat reassigned to waiting passenger ${nextPassenger.name} (ID: ${nextPassenger.id}).`,
+                "success"
+            );
+        } else {
+            refreshUI();
+            setStatus(
+                `Cancelled ticket of ${oldName} from Seat ${seatNo}. No one in waiting list, seat is now available.`,
+                "info"
+            );
+        }
+
+        cancelSeatInput.value = "";
+    }
+
+    // ==== Event Listeners ====
+    initBtn.addEventListener("click", initializeSystem);
+    bookBtn.addEventListener("click", bookTicket);
+    cancelBtn.addEventListener("click", () => cancelTicket());
+
+    // Allow Enter key to trigger booking when typing name
+    passengerNameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") bookTicket();
+    });
+
+    // Initial UI
+    refreshUI();
+</script>
+</body>
+</html>
